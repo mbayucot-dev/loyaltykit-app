@@ -1,17 +1,17 @@
-# 🎟️ loyaltykit-app
+# loyaltykit-app
 
-The web frontend for the **LoyaltyKit** multi-tenant loyalty & rewards platform —
-a [Next.js](https://nextjs.org) (App Router) dashboard where tenant staff manage
-members, rewards, and campaigns, and message members in real time. It talks to
-[`loyaltykit-api`](../loyaltykit-api) and deploys to Vercel.
+The web frontend for the **LoyaltyKit** multi-tenant loyalty and rewards
+platform. It is a [Next.js](https://nextjs.org) App Router dashboard where
+tenant staff manage members, rewards, campaigns, and real-time chat. It talks to
+[`loyaltykit-api`](../loyaltykit-api).
 
 ## Features
 
-- **Authentication** via NextAuth, with an edge middleware gate that redirects unauthenticated requests to `/login`.
+- **Authentication** with NextAuth and an edge middleware gate that redirects unauthenticated requests to `/login`.
 - **Multi-tenant** with tenant switching and platform-admin impersonation.
-- **Role-based UI** — [CASL](https://casl.js.org) abilities mirror the API's permissions, so actions and routes are shown/hidden per the signed-in user's role.
+- **Role-based UI** with [CASL](https://casl.js.org) abilities that mirror the API permissions, so actions and routes follow the signed-in user's role.
 - **Real-time chat** between staff and members over Socket.IO.
-- **Loyalty management** — members, rewards, point transactions, and campaigns (with a guarded status state machine for create/edit/transition).
+- **Loyalty management** for members, rewards, point transactions, and campaigns, with a guarded status state machine for create/edit/transition.
 - **Data layer** with TanStack Query (server state/caching) and TanStack Table (sortable, paginated lists).
 - **Forms** with react-hook-form + Zod validation sharing the API's contracts.
 - **UI** built on shadcn/ui (Radix primitives + Tailwind CSS), with toast notifications (sonner) and route-level error boundaries.
@@ -28,7 +28,7 @@ npm run dev                # http://localhost:4000
 
 ## Usage
 
-Open [http://localhost:4000](http://localhost:4000) and log in at `/login` with one of the **local seed users** created by `prisma db seed` in development (e.g. `admin@acme.com` / `password123` — local dev only, not real credentials). From the dashboard you can manage members, rewards, and campaigns, and message members in real time.
+Open [http://localhost:4000](http://localhost:4000) and log in at `/login` with one of the **local seed users** created by `prisma db seed` in development. For example, `admin@acme.com` / `password123` is local dev only, not a real credential. From the dashboard you can manage members, rewards, campaigns, and real-time chat.
 
 ## Testing
 
@@ -49,4 +49,4 @@ npm run test:e2e          # end-to-end tests (Playwright)
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
