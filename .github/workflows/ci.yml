@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:cov
+      - run: npm run build
+      # Security gate: fail on high/critical in production deps; dev tooling tracked by Dependabot.
+      - run: npm run security:audit
+
+  e2e:
+    name: e2e (Playwright)
+    runs-on: ubuntu-latest
+    # Cross-stack: drives the real browser flows against a running loyaltykit-api +
+    # Postgres + Redis. Checks out the sibling API repo under the same owner; if that
+    # repo is private, supply a PAT via `token:` on its checkout step.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: loyaltykit
+          POSTGRES_PASSWORD: loyaltykit
+          POSTGRES_DB: loyaltykit_dev
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U loyaltykit" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # NEXT_PUBLIC_* are inlined at build time, so they must be set before `npm run build`.
+      NEXTAUTH_URL: http://localhost:4000
+      NEXTAUTH_SECRET: ci-e2e-secret-min-32-chars-longxxxxxx
+      NEXT_PUBLIC_API_URL: http://localhost:4001/api/v1
+      NEXT_PUBLIC_WS_URL: http://localhost:4001
+      # e2e runs the production build against localhost on purpose (bypasses the prod env guard).
+      E2E: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out loyaltykit-api (same owner)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/loyaltykit-api
+          path: api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Start loyaltykit-api (migrate + seed + serve on :4001)
+        working-directory: api
+        env:
+          DATABASE_URL: postgresql://loyaltykit_app:loyaltykit_app_pw@localhost:5432/loyaltykit_dev?statement_timeout=10000
+          DIRECT_URL: postgresql://loyaltykit:loyaltykit@localhost:5432/loyaltykit_dev
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: ci-e2e-secret-min-32-chars-longxxxxxx
+          FRONTEND_URL: http://localhost:4000
+          NODE_ENV: test
+        run: |
+          npm ci
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db seed
+          npm run build
+          node dist/main &
+          for i in $(seq 1 60); do curl -sf http://localhost:4001/api/health/ready && break; sleep 1; done
+
+      - name: Run Playwright e2e against the live API
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          CI=true npm run test:e2e
