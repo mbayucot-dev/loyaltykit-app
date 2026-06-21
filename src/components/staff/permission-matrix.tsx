@@ -9,6 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { GrantEffect, PermissionCatalog, PermissionGrant } from "@/types";
 
 type Cell = "INHERIT" | GrantEffect;
@@ -52,52 +60,47 @@ export function PermissionMatrix({
         Overrides on top of the role. <strong>Inherit</strong> = use role default ·{" "}
         <strong>Allow</strong> grants ·<strong> Deny</strong> revokes (wins over the role).
       </p>
-      <div className="overflow-x-auto">
-        <table className="text-sm">
-          <thead>
-            <tr>
-              <th className="px-2 py-1 text-left font-medium text-muted-foreground">Subject</th>
-              {catalog.actions.map((a) => (
-                <th key={a} className="px-2 py-1 font-medium capitalize">
-                  {a}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {catalog.subjects.map((subject) => (
-              <tr key={subject} className="border-t">
-                <td className="px-2 py-1 font-medium">{subject}</td>
-                {catalog.actions.map((action) => {
-                  const v = state[keyOf(subject, action)] ?? "INHERIT";
-                  return (
-                    <td key={action} className="px-2 py-1">
-                      <Select
-                        value={v}
-                        onValueChange={(nv) =>
-                          setState((p) => ({ ...p, [keyOf(subject, action)]: nv as Cell }))
-                        }
-                      >
-                        <SelectTrigger
-                          className="h-8 w-[100px]"
-                          aria-label={`${action} ${subject}`}
-                        >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="INHERIT">Inherit</SelectItem>
-                          <SelectItem value="ALLOW">Allow</SelectItem>
-                          <SelectItem value="DENY">Deny</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </td>
-                  );
-                })}
-              </tr>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="h-9 px-2 py-1">Subject</TableHead>
+            {catalog.actions.map((a) => (
+              <TableHead key={a} className="h-9 px-2 py-1 text-center capitalize">
+                {a}
+              </TableHead>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {catalog.subjects.map((subject) => (
+            <TableRow key={subject}>
+              <TableCell className="px-2 py-1 font-medium">{subject}</TableCell>
+              {catalog.actions.map((action) => {
+                const v = state[keyOf(subject, action)] ?? "INHERIT";
+                return (
+                  <TableCell key={action} className="px-2 py-1">
+                    <Select
+                      value={v}
+                      onValueChange={(nv) =>
+                        setState((p) => ({ ...p, [keyOf(subject, action)]: nv as Cell }))
+                      }
+                    >
+                      <SelectTrigger className="h-8 w-[100px]" aria-label={`${action} ${subject}`}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="INHERIT">Inherit</SelectItem>
+                        <SelectItem value="ALLOW">Allow</SelectItem>
+                        <SelectItem value="DENY">Deny</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
       {renderSave ? (
         renderSave(save, !!pending)
       ) : (

@@ -10,6 +10,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/loading-state";
 import { useTenantUsers } from "@/hooks/identity/use-tenant-users";
 import { useImpersonate } from "@/hooks/identity/use-identity";
@@ -74,19 +75,20 @@ export function ImpersonateDialog({ open, onClose }: ImpersonateDialogProps) {
             users
               .filter((u) => u.id !== selfId)
               .map((u) => (
-                <button
+                <Button
                   key={u.id}
                   type="button"
+                  variant="ghost"
                   onClick={() => handlePick(u.id)}
                   disabled={impersonate.isPending}
-                  className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                  className="h-auto w-full justify-between px-3 py-2 text-left"
                 >
                   <span className="flex flex-col">
                     <span className="font-medium">{u.name ?? u.email}</span>
                     <span className="text-xs text-muted-foreground">{u.email}</span>
                   </span>
                   <Badge variant={u.role === "ADMIN" ? "default" : "secondary"}>{u.role}</Badge>
-                </button>
+                </Button>
               ))}
           {!isLoading && users.filter((u) => u.id !== selfId).length === 0 && (
             <p className="py-6 text-center text-sm text-muted-foreground">

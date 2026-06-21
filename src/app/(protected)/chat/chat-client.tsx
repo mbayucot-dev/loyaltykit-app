@@ -87,13 +87,14 @@ export default function ChatPage() {
           {users?.map((u) => {
             const count = byUser[u.id] ?? 0;
             return (
-              <button
+              <Button
                 key={u.id}
                 type="button"
+                variant="ghost"
                 onClick={() => setActive(u.id)}
                 aria-current={active === u.id ? "true" : undefined}
                 className={cn(
-                  "flex w-full flex-col items-start gap-0.5 border-b px-4 py-3 text-left hover:bg-muted/50",
+                  "h-auto w-full flex-col items-start gap-0.5 rounded-none border-b px-4 py-3 text-left hover:bg-muted/50",
                   "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset",
                   active === u.id && "bg-muted",
                 )}
@@ -108,7 +109,7 @@ export default function ChatPage() {
                     {u.role}
                   </Badge>
                 </span>
-              </button>
+              </Button>
             );
           })}
         </aside>
@@ -125,19 +126,21 @@ export default function ChatPage() {
               </header>
               <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
                 {thread.hasNextPage && (
-                  <button
+                  <Button
                     type="button"
+                    variant="link"
+                    size="sm"
                     onClick={() => thread.fetchNextPage()}
                     disabled={thread.isFetchingNextPage}
-                    className="mx-auto flex items-center gap-1 text-xs text-muted-foreground underline hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                    className="mx-auto h-auto p-0 text-xs text-muted-foreground hover:text-foreground"
                   >
                     {thread.isFetchingNextPage && <Spinner className="h-3 w-3" />}
                     Load earlier messages
-                  </button>
+                  </Button>
                 )}
                 {messages.length === 0 && !thread.isLoading && (
                   <p className="text-center text-sm text-muted-foreground">
-                    No messages yet. Say hi 👋
+                    No messages yet. Say hi.
                   </p>
                 )}
                 {messages.map((m) => {

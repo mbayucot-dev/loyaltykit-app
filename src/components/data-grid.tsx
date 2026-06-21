@@ -156,14 +156,16 @@ export function DataGrid<T>({
             aria-label="Search"
           />
           {search && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setSearch("")}
               aria-label="Clear search"
-              className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
+              className="absolute right-1.5 top-1.5 h-6 w-6 text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           )}
         </div>
         {toolbar}
@@ -208,14 +210,16 @@ export function DataGrid<T>({
                       aria-sort={canSort ? ariaSort : undefined}
                     >
                       {header.isPlaceholder ? null : canSort ? (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={header.column.getToggleSortingHandler()}
-                          className="inline-flex items-center gap-1 hover:text-foreground"
+                          className="-ml-2 h-8 px-2 font-medium text-muted-foreground hover:text-foreground"
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           <SortIcon className={sorted ? "h-3 w-3" : "h-3 w-3 opacity-50"} />
-                        </button>
+                        </Button>
                       ) : (
                         flexRender(header.column.columnDef.header, header.getContext())
                       )}

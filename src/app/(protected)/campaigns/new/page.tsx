@@ -1,11 +1,5 @@
-"use client";
-import { CampaignBuilder } from "@/components/campaigns/campaign-builder";
+import type { Metadata } from "next";
 
-export default function NewCampaignPage() {
-  return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">New Campaign</h1>
-      <CampaignBuilder />
-    </div>
-  );
-}
+export const metadata: Metadata = { title: "New Campaign" };
+
+export { default } from "./new-campaign-client";
