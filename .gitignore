@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Test artifacts
+coverage/
+test-results/
+playwright-report/
+# Playwright stored auth state — regenerated per run by auth.setup.ts (holds a session token)
+e2e/.auth/
+
+# Environment / secrets (.env.example is committed)
+.env
+.env*.local
+!.env.example
+
+# Build info
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
